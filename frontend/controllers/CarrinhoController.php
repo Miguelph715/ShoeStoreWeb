@@ -25,7 +25,10 @@ class CarrinhoController extends Controller
             'access' => [
                 'class' => AccessControl::class,
                 'rules' => [
-                    ['allow' => true, 'roles' => ['@']],
+                    ['allow' => true, 'actions' => ['index'], 'roles' => ['verCarrinho']],
+                    ['allow' => true, 'actions' => ['adicionar'], 'roles' => ['adicionarAoCarrinho']],
+                    ['allow' => true, 'actions' => ['atualizar'], 'roles' => ['atualizarCarrinho']],
+                    ['allow' => true, 'actions' => ['remover'], 'roles' => ['removerDoCarrinho']],
                 ],
             ],
             //adicionar, mudar e tirar alteram dados: so por POST

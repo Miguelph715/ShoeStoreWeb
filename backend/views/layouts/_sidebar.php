@@ -35,7 +35,7 @@ $roles = array_keys(Yii::$app->authManager->getRolesByUser((int) Yii::$app->user
                 $itens[] = ['label' => 'Catálogo', 'header' => true];
                 $itens[] = ['label' => 'Produtos', 'icon' => 'shoe-prints', 'url' => ['/produto/index']];
             }
-            if (Yii::$app->user->can('gerirEncomendas')) {
+            if (Yii::$app->user->can('verEncomendas')) {
                 $itens[] = ['label' => 'Vendas', 'header' => true];
                 $itens[] = ['label' => 'Encomendas', 'icon' => 'box-open', 'url' => ['/encomenda/index']];
             }

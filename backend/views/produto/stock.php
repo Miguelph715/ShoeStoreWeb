@@ -13,6 +13,8 @@ $this->title = 'Stock: ' . $produto->nome;
 $this->params['breadcrumbs'][] = ['label' => 'Produtos', 'url' => ['index']];
 $this->params['breadcrumbs'][] = ['label' => $produto->nome, 'url' => ['view', 'id' => $produto->id]];
 $this->params['breadcrumbs'][] = 'Stock';
+//sem editarStock so se ve o stock
+$podeEditar = Yii::$app->user->can('editarStock');
 ?>
 <div class="produto-stock">
     <div class="card">
@@ -35,13 +37,16 @@ $this->params['breadcrumbs'][] = 'Stock';
                                 <label for="stock-<?= $t->id ?>">Tamanho <?= Html::encode($n) ?></label>
                                 <?= Html::input('number', 'stock[' . $t->id . ']', $form->stock[$t->id] ?? '', [
                                     'class' => 'form-control', 'id' => 'stock-' . $t->id, 'min' => 0, 'max' => 100000, 'step' => 1,
+                                    'disabled' => !$podeEditar,
                                 ]) ?>
                             </div>
                         </div>
                     <?php endforeach ?>
                 </div>
-                <?= Html::submitButton('Guardar stock', ['class' => 'btn btn-success']) ?>
-                <?= Html::a('Cancelar', ['view', 'id' => $produto->id], ['class' => 'btn btn-outline-secondary']) ?>
+                <?php if ($podeEditar): ?>
+                    <?= Html::submitButton('Guardar stock', ['class' => 'btn btn-success']) ?>
+                <?php endif ?>
+                <?= Html::a($podeEditar ? 'Cancelar' : 'Voltar', ['view', 'id' => $produto->id], ['class' => 'btn btn-outline-secondary']) ?>
             <?= Html::endForm() ?>
         </div>
     </div>

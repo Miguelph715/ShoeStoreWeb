@@ -27,7 +27,9 @@ class PerfilController extends Controller
             'access' => [
                 'class' => AccessControl::class,
                 'rules' => [
-                    ['allow' => true, 'roles' => ['@']],
+                    ['allow' => true, 'actions' => ['index'], 'roles' => ['verPerfil']],
+                    ['allow' => true, 'actions' => ['editar'], 'roles' => ['editarPerfil']],
+                    ['allow' => true, 'actions' => ['password'], 'roles' => ['alterarPassword']],
                 ],
             ],
         ];

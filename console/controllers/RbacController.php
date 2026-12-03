@@ -24,9 +24,22 @@ class RbacController extends Controller
         $auth->removeAll();
 
         //permissoes do cliente (front-office e app Android)
-        $gerirPerfil = $this->permissao($auth, 'gerirPerfil', 'Ver e editar o proprio perfil');
-        $gerirFavoritos = $this->permissao($auth, 'gerirFavoritos', 'Marcar, desmarcar e listar favoritos');
-        $gerirCarrinho = $this->permissao($auth, 'gerirCarrinho', 'Gerir o carrinho de compras');
+        $perfil = [
+            $this->permissao($auth, 'verPerfil', 'Ver o proprio perfil'),
+            $this->permissao($auth, 'editarPerfil', 'Editar o proprio perfil'),
+            $this->permissao($auth, 'alterarPassword', 'Mudar a propria password'),
+        ];
+        $favoritos = [
+            $this->permissao($auth, 'verFavoritos', 'Listar os favoritos'),
+            $this->permissao($auth, 'adicionarFavorito', 'Marcar um produto como favorito'),
+            $this->permissao($auth, 'removerFavorito', 'Tirar um produto dos favoritos'),
+        ];
+        $carrinho = [
+            $this->permissao($auth, 'verCarrinho', 'Ver o carrinho'),
+            $this->permissao($auth, 'adicionarAoCarrinho', 'Adicionar ao carrinho'),
+            $this->permissao($auth, 'atualizarCarrinho', 'Mudar a quantidade no carrinho'),
+            $this->permissao($auth, 'removerDoCarrinho', 'Tirar do carrinho'),
+        ];
         $criarEncomenda = $this->permissao($auth, 'criarEncomenda', 'Finalizar uma encomenda');
         $verEncomendasProprias = $this->permissao($auth, 'verEncomendasProprias', 'Ver o historico e o detalhe das proprias encomendas');
         $cancelarEncomendaPropria = $this->permissao($auth, 'cancelarEncomendaPropria', 'Cancelar uma encomenda propria que esteja Pendente');
@@ -38,8 +51,15 @@ class RbacController extends Controller
         $categorias = $this->crud($auth, 'categorias', ['verCategorias', 'criarCategoria', 'editarCategoria', 'eliminarCategoria']);
         $tamanhos = $this->crud($auth, 'tamanhos', ['verTamanhos', 'criarTamanho', 'editarTamanho', 'eliminarTamanho']);
         $produtos = $this->crud($auth, 'produtos', ['verProdutos', 'criarProduto', 'editarProduto', 'eliminarProduto']);
-        $gerirStock = $this->permissao($auth, 'gerirStock', 'Gerir o stock por tamanho');
-        $gerirEncomendas = $this->permissao($auth, 'gerirEncomendas', 'Listar, ver, alterar o estado e cancelar encomendas');
+        $stock = [
+            $this->permissao($auth, 'verStock', 'Ver o stock por tamanho'),
+            $this->permissao($auth, 'editarStock', 'Alterar o stock por tamanho'),
+        ];
+        $encomendas = [
+            $this->permissao($auth, 'verEncomendas', 'Listar e ver encomendas'),
+            $this->permissao($auth, 'alterarEstadoEncomenda', 'Confirmar, enviar e entregar encomendas'),
+            $this->permissao($auth, 'cancelarEncomenda', 'Cancelar encomendas'),
+        ];
 
         //permissoes so do admin
         $utilizadores = $this->crud($auth, 'utilizadores', ['verUtilizadores', 'criarUtilizador', 'editarUtilizador', 'eliminarUtilizador']);
@@ -50,14 +70,14 @@ class RbacController extends Controller
         $cliente = $auth->createRole('cliente');
         $cliente->description = 'Cliente: usa o front-office e a aplicacao Android';
         $auth->add($cliente);
-        foreach ([$gerirPerfil, $gerirFavoritos, $gerirCarrinho, $criarEncomenda, $verEncomendasProprias, $cancelarEncomendaPropria] as $p) {
+        foreach ([...$perfil, ...$favoritos, ...$carrinho, $criarEncomenda, $verEncomendasProprias, $cancelarEncomendaPropria] as $p) {
             $auth->addChild($cliente, $p);
         }
 
         $gestor = $auth->createRole('gestor');
         $gestor->description = 'Gestor de loja: catalogo, stock e encomendas no back-office';
         $auth->add($gestor);
-        foreach ([$acederBackoffice, $verDashboard, ...$marcas, ...$categorias, ...$tamanhos, ...$produtos, $gerirStock, $gerirEncomendas] as $p) {
+        foreach ([$acederBackoffice, $verDashboard, ...$marcas, ...$categorias, ...$tamanhos, ...$produtos, ...$stock, ...$encomendas] as $p) {
             $auth->addChild($gestor, $p);
         }
 
@@ -78,7 +98,7 @@ class RbacController extends Controller
             }
         }
 
-        echo "RBAC criado: 3 roles e 35 permissoes. Atribuicoes repostas: " . count($atribuicoes) . ".\n";
+        echo "RBAC criado: 3 roles e 45 permissoes. Atribuicoes repostas: " . count($atribuicoes) . ".\n";
     }
 
     // php yii rbac/atribuir admin 1

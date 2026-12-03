@@ -23,8 +23,8 @@ $total = array_sum(array_map(fn($t) => (int) $t->stock, $tamanhos));
         <?php if (Yii::$app->user->can('editarProduto')): ?>
             <?= Html::a('Editar', ['update', 'id' => $model->id], ['class' => 'btn btn-primary']) ?>
         <?php endif ?>
-        <?php if (Yii::$app->user->can('gerirStock')): ?>
-            <?= Html::a('Gerir stock', ['stock', 'id' => $model->id], ['class' => 'btn btn-info']) ?>
+        <?php if (Yii::$app->user->can('verStock')): ?>
+            <?= Html::a('Stock', ['stock', 'id' => $model->id], ['class' => 'btn btn-info']) ?>
         <?php endif ?>
         <?php if (Yii::$app->user->can('editarProduto')): ?>
             <?php if ((int) $model->ativo === 1): ?>

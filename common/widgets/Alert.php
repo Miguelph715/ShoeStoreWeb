@@ -49,7 +49,7 @@ class Alert extends \yii\bootstrap5\Widget
     /**
      * {@inheritdoc}
      */
-    public function run(): void
+    public function run()
     {
         $session = Yii::$app->session;
 

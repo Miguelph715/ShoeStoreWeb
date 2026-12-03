@@ -32,7 +32,9 @@ class EncomendaController extends Controller
             'access' => [
                 'class' => AccessControl::class,
                 'rules' => [
-                    ['allow' => true, 'roles' => ['@']],
+                    ['allow' => true, 'actions' => ['index', 'view'], 'roles' => ['verEncomendasProprias']],
+                    ['allow' => true, 'actions' => ['finalizar'], 'roles' => ['criarEncomenda']],
+                    ['allow' => true, 'actions' => ['cancelar'], 'roles' => ['cancelarEncomendaPropria']],
                 ],
             ],
             'verbs' => [

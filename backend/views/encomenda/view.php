@@ -13,7 +13,8 @@ $this->params['breadcrumbs'][] = ['label' => 'Encomendas', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 
 $f = Yii::$app->formatter;
-$seguintes = Encomendas::seguintes($model->estado);
+//so os estados que o utilizador pode escolher
+$seguintes = array_filter(Encomendas::seguintes($model->estado), fn($e) => Yii::$app->user->can($e === 'Cancelada' ? 'cancelarEncomenda' : 'alterarEstadoEncomenda'));
 $tam = fn($t) => rtrim(rtrim(number_format((float) $t->numero, 1, '.', ''), '0'), '.');
 ?>
 <div class="encomenda-view">

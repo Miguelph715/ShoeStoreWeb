@@ -13,6 +13,7 @@ use Yii;
 use yii\filters\AccessControl;
 use yii\filters\VerbFilter;
 use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
 use yii\web\NotFoundHttpException;
 use yii\web\Response;
 
@@ -38,7 +39,8 @@ class ProdutoController extends Controller
                         ['allow' => true, 'actions' => ['create'], 'roles' => ['criarProduto']],
                         ['allow' => true, 'actions' => ['update', 'desativar', 'ativar'], 'roles' => ['editarProduto']],
                         ['allow' => true, 'actions' => ['delete'], 'roles' => ['eliminarProduto']],
-                        ['allow' => true, 'actions' => ['stock'], 'roles' => ['gerirStock']],
+                        //o POST do stock tambem pede editarStock (ver actionStock)
+                        ['allow' => true, 'actions' => ['stock'], 'roles' => ['verStock']],
                     ],
                 ],
                 'verbs' => [
@@ -74,7 +76,7 @@ class ProdutoController extends Controller
             Yii::$app->session->setFlash('success', 'Produto criado. Define agora o stock por tamanho.');
 
             //um produto novo ainda nao tem tamanhos: leva logo ao stock (se tiver permissao)
-            return $this->redirect([Yii::$app->user->can('gerirStock') ? 'stock' : 'view', 'id' => $form->produto->id]);
+            return $this->redirect([Yii::$app->user->can('editarStock') ? 'stock' : 'view', 'id' => $form->produto->id]);
         }
 
         return $this->render('create', ['model' => $form]);
@@ -102,6 +104,9 @@ class ProdutoController extends Controller
         $form = new StockForm($produto);
 
         if ($this->request->isPost) {
+            if (!Yii::$app->user->can('editarStock')) {
+                throw new ForbiddenHttpException('Não tens permissão para alterar o stock.');
+            }
             $form->stock = (array) $this->request->post('stock', []);
             if ($form->guardar()) {
                 Yii::$app->session->setFlash('success', 'Stock atualizado.');

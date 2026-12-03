@@ -11,11 +11,12 @@ use Yii;
 use yii\filters\AccessControl;
 use yii\filters\VerbFilter;
 use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
 use yii\web\NotFoundHttpException;
 use yii\web\Response;
 
 /**
- * Gestao de encomendas no back-office: listar, ver e mudar o estado (so quem tem gerirEncomendas).
+ * Encomendas no back-office: listar, ver e mudar o estado.
  * As encomendas nao se criam nem se apagam aqui: vem do front-office e ficam para o historico.
  */
 class EncomendaController extends Controller
@@ -31,7 +32,9 @@ class EncomendaController extends Controller
                 'access' => [
                     'class' => AccessControl::class,
                     'rules' => [
-                        ['allow' => true, 'roles' => ['gerirEncomendas']],
+                        ['allow' => true, 'actions' => ['index', 'view'], 'roles' => ['verEncomendas']],
+                        //cancelar ou avancar: verificado no actionEstado
+                        ['allow' => true, 'actions' => ['estado'], 'roles' => ['alterarEstadoEncomenda', 'cancelarEncomenda']],
                     ],
                 ],
                 'verbs' => [
@@ -61,7 +64,11 @@ class EncomendaController extends Controller
     public function actionEstado(int $id)
     {
         $encomenda = $this->findModel($id);
-        $erro = Encomendas::mudarEstado($encomenda, (string) $this->request->post('estado'));
+        $novo = (string) $this->request->post('estado');
+        if (!Yii::$app->user->can($novo === 'Cancelada' ? 'cancelarEncomenda' : 'alterarEstadoEncomenda')) {
+            throw new ForbiddenHttpException('Não tens permissão para esta mudança de estado.');
+        }
+        $erro = Encomendas::mudarEstado($encomenda, $novo);
 
         if ($erro !== null) {
             Yii::$app->session->setFlash('error', $erro);

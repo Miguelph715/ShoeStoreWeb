@@ -17,7 +17,7 @@ use yii\helpers\Url;
 
 $this->title = 'Produtos';
 $this->params['breadcrumbs'][] = $this->title;
-$podeStock = Yii::$app->user->can('gerirStock');
+$podeStock = Yii::$app->user->can('verStock');
 $podeEditar = Yii::$app->user->can('editarProduto');
 $podeEliminar = Yii::$app->user->can('eliminarProduto');
 ?>

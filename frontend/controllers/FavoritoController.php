@@ -11,6 +11,7 @@ use Yii;
 use yii\filters\AccessControl;
 use yii\filters\VerbFilter;
 use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
 use yii\web\Response;
 
 /**
@@ -27,7 +28,9 @@ class FavoritoController extends Controller
             'access' => [
                 'class' => AccessControl::class,
                 'rules' => [
-                    ['allow' => true, 'roles' => ['@']],
+                    ['allow' => true, 'actions' => ['index'], 'roles' => ['verFavoritos']],
+                    //adicionar ou remover: verificado no actionAlternar
+                    ['allow' => true, 'actions' => ['alternar'], 'roles' => ['adicionarFavorito', 'removerFavorito']],
                 ],
             ],
             'verbs' => [
@@ -71,6 +74,9 @@ class FavoritoController extends Controller
         }
 
         $favorito = Favorito::findOne(['user_id' => $userId, 'produto_id' => $produtoId]);
+        if (!Yii::$app->user->can($favorito !== null ? 'removerFavorito' : 'adicionarFavorito')) {
+            throw new ForbiddenHttpException('Não tens permissão para esta operação.');
+        }
         if ($favorito !== null) {
             $favorito->delete();
             Yii::$app->session->setFlash('success', 'Retirado dos favoritos.');
