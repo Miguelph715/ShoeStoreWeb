@@ -12,7 +12,11 @@ return [
     'basePath' => dirname(__DIR__),
     'controllerNamespace' => 'backend\controllers',
     'bootstrap' => ['log'],
-    'modules' => [],
+    'modules' => [
+        'api' => [
+            'class' => 'backend\modules\api\Module',
+        ],
+    ],
     'components' => [
         'request' => [
             'csrfParam' => '_csrf-backend',
@@ -38,14 +42,58 @@ return [
         'errorHandler' => [
             'errorAction' => 'site/error',
         ],
-        /*
+
         'urlManager' => [
             'enablePrettyUrl' => true,
             'showScriptName' => false,
+            'enableStrictParsing' => false,
             'rules' => [
+                // --- 1. Utilizadores (Auth e Perfil) ---
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => 'api/user',
+                    'pluralize' => true,
+                    'extraPatterns' => [
+                        'POST signup' => 'signup',
+                        'POST login'  => 'login',
+                        'GET me'      => 'me', // Perfil do user
+                        'POST api/signup/signup' => 'api/signup/signup',
+                    ],
+                ],
+
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => 'api/produto',
+                    'pluralize' => true,
+                    'extraPatterns' => [
+
+                    ],
+                ],
+
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => ['api/ticket', 'api/product'],
+                    'pluralize' => true,
+                    'extraPatterns' => [
+                    ]
+                ],
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => ['api/ticket', 'api/favorito'],
+                    'pluralize' => true,
+                    'extraPatterns' => [
+                    ]
+                ],
+                [
+                    'class' => 'yii\rest\UrlRule',
+                    'controller' => ['api/ticket', 'api/encomenda'],
+                    'pluralize' => true,
+                    'extraPatterns' => [
+                    ]
+                ],
             ],
         ],
-        */
+
     ],
     'params' => $params,
 ];
