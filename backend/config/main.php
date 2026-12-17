@@ -60,6 +60,15 @@ return [
                         'POST api/signup/signup' => 'api/signup/signup',
                     ],
                 ],
+                ['class' => 'yii\rest\UrlRule', 'controller' => 'api/produto', 'pluralize' => true],
+                ['class' => 'yii\rest\UrlRule', 'controller' => 'api/favorito', 'pluralize' => true],
+                ['class' => 'yii\rest\UrlRule', 'controller' => 'api/encomenda', 'pluralize' => true],
+
+                // carrinho e perfil (controladores sem CRUD: regras simples)
+                'GET carrinho' => 'api/carrinho/index',
+                'POST carrinho/<action:(adicionar|atualizar|remover|finalizar)>' => 'api/carrinho/<action>',
+                'GET perfil' => 'api/perfil/ver',
+                'POST perfil' => 'api/perfil/guardar',
 
                 [
                     'class' => 'yii\rest\UrlRule',
